@@ -48,4 +48,46 @@ describe("resolveArtifact", () => {
     await expect(resolveArtifact(sdk(), "thr_child", "../escape.html", undefined, "/home/m/.bb", "thread-storage"))
       .rejects.toThrow(/outside thread storage/);
   });
+  it("classifies absolute paths confined to the workspace environment path as workspace", async () => {
+    const direct = await resolveArtifact(sdk(), "thr_child", "/home/m/repo/plans/plan.html", undefined, "/home/m/.bb");
+    expect(direct).toEqual({
+      hostId: "host_1",
+      absolutePath: "/home/m/repo/plans/plan.html",
+      sourceKind: "workspace",
+      displayPath: "plans/plan.html",
+    });
+
+    const unnormalized = await resolveArtifact(
+      sdk(),
+      "thr_child",
+      "/home/m/repo/plans/../plans/plan.html",
+      undefined,
+      "/home/m/.bb",
+    );
+    expect(unnormalized).toEqual({
+      hostId: "host_1",
+      absolutePath: "/home/m/repo/plans/plan.html",
+      sourceKind: "workspace",
+      displayPath: "plans/plan.html",
+    });
+
+    const sibling = await resolveArtifact(sdk(), "thr_child", "/home/m/repo-other/plan.html", undefined, "/home/m/.bb");
+    expect(sibling.sourceKind).toBe("host");
+    expect(sibling.displayPath).toBe("/home/m/repo-other/plan.html");
+
+    const rootOnly = await resolveArtifact(sdk(), "thr_child", "/home/m/repo", undefined, "/home/m/.bb");
+    expect(rootOnly.sourceKind).toBe("host");
+    expect(rootOnly.displayPath).toBe("/home/m/repo");
+
+    const explicitHost = await resolveArtifact(
+      sdk(),
+      "thr_child",
+      "/home/m/repo/plans/plan.html",
+      undefined,
+      "/home/m/.bb",
+      "host",
+    );
+    expect(explicitHost.sourceKind).toBe("host");
+    expect(explicitHost.displayPath).toBe("/home/m/repo/plans/plan.html");
+  });
 });

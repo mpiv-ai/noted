@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open the side-panel review tab when `bb noted open` is given an absolute path
+  inside the thread's workspace.
 - Review `.diff` and `.patch` files. Noted renders unified diffs from
   `git diff`, `git format-patch`, and `diff -u` with one annotatable element
   per line, and feedback names the file path, side, and line number.
