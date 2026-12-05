@@ -24,6 +24,25 @@ describe("bb noted cli", () => {
       path,
     });
   });
+  it("opens an absolute workspace path as workspace and opens the thread panel", async () => {
+    const { bb, harness } = host(); await plugin(bb);
+    const result = await harness.behavior.runCli(["open", "/repo/plans/plan.html", "--json"], { threadId: "thr_a" });
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout ?? "").path).toBe("plans/plan.html");
+    const openCalls = harness.inspection.sdk.callsTo("threads.open");
+    expect(openCalls).toHaveLength(1);
+    expect(openCalls[0]?.[0]).toEqual({
+      threadId: "thr_a",
+      file: { path: "plans/plan.html", source: "workspace", lineNumber: null },
+    });
+
+    const { sessions }: any = await harness.behavior.callRpc("listSessions", { threadId: "thr_a" });
+    expect(sessions[0]).toMatchObject({
+      sourceKind: "workspace",
+      absolutePath: "/repo/plans/plan.html",
+    });
+  });
   it("reply appends to the caller's open session and status lists it", async () => {
     const { bb, harness } = host(); await plugin(bb);
     await harness.behavior.runCli(["open", "plan.html"], { threadId: "thr_a" });

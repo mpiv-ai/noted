@@ -120,6 +120,19 @@ export async function resolveArtifact(
       };
     }
 
+    if (source !== "host" && typeof env?.path === "string" && env.path.length > 0) {
+      const normalizedFile = normalize(file);
+      const workspaceDisplayPath = confinedRelativePath(env.path, normalizedFile);
+      if (workspaceDisplayPath !== null) {
+        return {
+          hostId,
+          absolutePath: normalizedFile,
+          sourceKind: "workspace",
+          displayPath: workspaceDisplayPath,
+        };
+      }
+    }
+
     return {
       hostId,
       absolutePath: file,
